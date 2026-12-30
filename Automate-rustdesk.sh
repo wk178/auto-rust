@@ -14,9 +14,8 @@
 #   --check-only          只检查不修改
 #   --yes                 跳过确认提示
 #
-# 快捷命令：脚本首次运行会自动安装 `at` 命令到 /usr/local/bin/at，
-#           以后 SSH 里敲 `at` 就重新拉最新版脚本运行（断网时跑本地副本）。
-#           注意：这会盖住系统自带的 at 定时命令（/usr/bin/at 仍在，用全路径调用）。
+# 快捷命令：脚本首次运行会自动安装 `rust` 命令到 /usr/local/bin/rust，
+#           以后 SSH 里敲 `rust` 就重新拉最新版脚本运行（断网时跑本地副本）。
 #
 # 注意：输入公网 IP 时无法申请域名证书，只能配 HTTP 反代，不算完整正常版；
 #       要 HTTPS + Web Client 正常，必须用已解析的域名（Cloudflare 须灰云）。
@@ -55,7 +54,7 @@ if [ "$(id -u)" -ne 0 ]; then
   echo "请用 root 运行：sudo bash Automate-rustdesk.sh"; exit 1
 fi
 
-# ---------- 0.5 安装快捷命令 at ----------
+# ---------- 0.5 安装快捷命令 rust ----------
 install_shortcut() {
   [ "$CHECK_ONLY" -eq 1 ] && return 0
   mkdir -p /usr/local/lib/auto-rust /usr/local/bin
@@ -67,9 +66,9 @@ install_shortcut() {
     curl -fsSL https://raw.githubusercontent.com/wk178/auto-rust/main/Automate-rustdesk.sh \
       -o /usr/local/lib/auto-rust/Automate-rustdesk.sh 2>/dev/null || true
   fi
-  cat > /usr/local/bin/at <<'AT_EOF'
+  cat > /usr/local/bin/rust <<'RUST_EOF'
 #!/usr/bin/env bash
-# at — 重新运行 Automate-rustdesk.sh（优先拉 GitHub 最新版，断网跑本地副本）
+# rust — 重新运行 Automate-rustdesk.sh（优先拉 GitHub 最新版，断网跑本地副本）
 TMP=$(mktemp /tmp/Automate-rustdesk.XXXXXX.sh)
 if curl -fsSL --max-time 20 https://raw.githubusercontent.com/wk178/auto-rust/main/Automate-rustdesk.sh -o "$TMP" && [ -s "$TMP" ]; then
   exec bash "$TMP" "$@"
@@ -77,10 +76,15 @@ fi
 rm -f "$TMP"
 echo "拉取最新版失败，运行本地副本 /usr/local/lib/auto-rust/Automate-rustdesk.sh"
 exec bash /usr/local/lib/auto-rust/Automate-rustdesk.sh "$@"
-AT_EOF
-  chmod +x /usr/local/bin/at /usr/local/lib/auto-rust/Automate-rustdesk.sh 2>/dev/null || true
+RUST_EOF
+  chmod +x /usr/local/bin/rust /usr/local/lib/auto-rust/Automate-rustdesk.sh 2>/dev/null || true
+  # 清掉旧版快捷命令 at（只删我们装的，系统 /usr/bin/at 不动）
+  if [ -f /usr/local/bin/at ] && grep -q 'Automate-rustdesk' /usr/local/bin/at 2>/dev/null; then
+    rm -f /usr/local/bin/at
+    info "旧快捷命令 at 已删除，改用 rust"
+  fi
   hash -r 2>/dev/null || true
-  info "快捷命令已安装：以后敲 at 就重新运行本脚本"
+  info "快捷命令已安装：以后敲 rust 就重新运行本脚本"
 }
 install_shortcut
 
@@ -546,6 +550,6 @@ cat <<EOF
   3. 后台「兑换中心」改文案与下载链接；「收款码」换成你自己的码（种子码别让客户扫）
   4. 生成一张测试卡注册账号，客户端登录后主动连接一次；Web Client 再连一次
   5. 备份数据目录（server + api 两个目录）并下载一份到自己电脑
-  6. 以后重新运行脚本：SSH 里敲 at
+  6. 以后重新运行脚本：SSH 里敲 rust
 EOF
 [ "$FAIL" -eq 0 ]
