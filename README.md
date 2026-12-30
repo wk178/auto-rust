@@ -36,6 +36,11 @@ sudo bash Automate-rustdesk.sh
 - 逐项验收：版本、后台 200、Web Client 200、两个中继 WebSocket 101、端口监听
 
 可重复运行（幂等）；失败项按提示处理后重跑即可。
+
+脚本首次运行会自动安装快捷命令 `at`（`/usr/local/bin/at`）：以后 SSH 里敲
+`at` 就重新拉 GitHub 最新版脚本运行，断网时跑本地副本
+`/usr/local/lib/auto-rust/Automate-rustdesk.sh`。
+注意这会盖住系统自带的 `at` 定时命令（`/usr/bin/at` 仍在，用全路径调用）。
 只检查不修改：`sudo bash Automate-rustdesk.sh --domain 你的域名 --check-only`
 
 > 输入公网 IP 时无法申请域名证书，只能配 HTTP 反代，不算完整正常版。
