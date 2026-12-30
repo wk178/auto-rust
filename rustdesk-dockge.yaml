@@ -1,0 +1,42 @@
+# RustDesk 卡密服务器 · Dockge 部署文件（最终正常版 v1.1.1）
+# 用法：把下面所有 example.com 换成你已解析好的域名（共 5 处），
+#       在 Dockge 新建堆栈 rustdesk，粘贴全文，部署。
+#       部署后 SSH 执行 Automate-rustdesk.sh 自动完成 HTTPS 等后续配置。
+# 默认管理员：admin / admin（首次安装生效，装好立刻登录后台改密码）
+services:
+  rustdesk:
+    image: wecker166/rustdesk-server-card:v1.1.1
+    container_name: rustdesk
+    ports:
+      - 127.0.0.1:21114:21114
+      - 21115:21115
+      - 21116:21116
+      - 21116:21116/udp
+      - 21117:21117
+      - 127.0.0.1:21118:21118
+      - 127.0.0.1:21119:21119
+      - 21127:21127
+      - 127.0.0.1:21129:21129
+    environment:
+      - RELAY=example.com:21117
+      - ENCRYPTED_ONLY=1
+      - MUST_LOGIN=Y
+      - TZ=Asia/Shanghai
+      - ADMIN_PASSWORD=admin
+      - RUSTDESK_API_RUSTDESK_ID_SERVER=example.com:21116
+      - RUSTDESK_API_RUSTDESK_RELAY_SERVER=example.com:21117
+      - RUSTDESK_API_RUSTDESK_API_SERVER=https://example.com
+      - RUSTDESK_API_RUSTDESK_WS_HOST=https://example.com
+      - SINGLE_BANDWIDTH=10
+      - TOTAL_BANDWIDTH=200
+      - LIMIT_SPEED=3
+      - DOWNGRADE_START_CHECK=900
+      - DOWNGRADE_THRESHOLD=0.5
+    volumes:
+      - /home/ubuntu/Mydocker/rustdesk/server:/data
+      - /home/ubuntu/Mydocker/rustdesk/api:/app/data
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 768M
